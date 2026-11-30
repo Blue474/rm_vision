@@ -38,7 +38,7 @@ class MinimalPublisher(Node):
             exit()
 
         pkg_share = get_package_share_directory('rv_debug')
-        self.yaml_path = os.path.join(pkg_share, 'config', 'your_file.yaml')
+        self.yaml_path = os.path.join(pkg_share, 'config', 'fake_cam.yaml')
 
     def timer_callback(self):
         with open(self.yaml_path, 'r') as f:
