@@ -10,6 +10,10 @@ import cv2
 from cv_bridge import CvBridge
 import math
 
+import os
+import yaml
+from ament_index_python.packages import get_package_share_directory
+
 
 class MinimalPublisher(Node):
 
@@ -33,7 +37,13 @@ class MinimalPublisher(Node):
             print("Error: Could not open video file.")
             exit()
 
+        pkg_share = get_package_share_directory('rv_debug')
+        self.yaml_path = os.path.join(pkg_share, 'config', 'your_file.yaml')
+
     def timer_callback(self):
+        with open(self.yaml_path, 'r') as f:
+            config = yaml.safe_load(f)
+
         ret, frame = self.cap.read()
 
         if not ret:
@@ -62,26 +72,15 @@ class MinimalPublisher(Node):
 
         # all the camera calibration stuff is ai generated. I have no idea how lenses works lol
         info_msg.distortion_model = "plumb_bob"
-        info_msg.d = [0.0,0.0,0.0,0.0,0.0]# Empty distortion model
-        info_msg.r = [
-            1.0, 0.0, 0.0,
-            0.0, 1.0, 0.0,
-            0.0, 0.0, 1.0
-        ]
-        fx = (w/2)/(math.tan((math.radians(60))/2))
-        fy = fx
-        cx = w/2
-        cy = h/2
+        info_msg.d = config["camera_matrix"]["data"]
+        info_msg.r = config["rectification_matrix"]["data"]
+        temp = config["projection_matrix"]["data"]
         info_msg.k = [
-            fx,  0.0, cx,
-            0.0, fy,  cy,
-            0.0, 0.0, 1.0
+            temp[0],  temp[1], temp[2],
+            temp[4], temp[5],  temp[6],
+            temp[8], temp[9], temp[10]
         ]
-        info_msg.p = [
-            fx,  0.0, cx,  0.0,
-            0.0, fy,  cy,  0.0,
-            0.0, 0.0, 1.0, 0.0
-        ]
+        info_msg.p = config["projection_matrix"]["data"]
         
         self.publisherImg_.publish(msg)
         self.publisherCamData_.publish(info_msg)
