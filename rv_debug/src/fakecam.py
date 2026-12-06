@@ -31,7 +31,11 @@ class MinimalPublisher(Node):
         super().__init__('minimal_publisher')
         self.publisherImg_ = self.create_publisher(Image, 'image_raw', 1)
         self.publisherCamData_ = self.create_publisher(CameraInfo, 'camera_info', 1)
-        self.cap = cv2.VideoCapture("/ros_ws/TestData/spinning_and_moving_target.avi")
+
+        #allows you to change the test data without having to recompile. You should only have one video file in TestData
+        os.chdir("/ros_ws/TestData")
+        paths = os.listdir()
+        self.cap = cv2.VideoCapture("/ros_ws/TestData/"+paths[0])#"/ros_ws/TestData/spinning_and_moving_target.avi"
 
         self.odom_broadcaster = TransformBroadcaster(self)
 
