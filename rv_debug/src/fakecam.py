@@ -4,8 +4,12 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Image
 from sensor_msgs.msg import CameraInfo
-from geometry_msgs.msg import TransformStamped
+
+from tf2_msgs.msg import TFMessage
 from tf2_ros.static_transform_broadcaster import StaticTransformBroadcaster
+from tf2_ros import TransformBroadcaster
+from tf2_ros.transform_listener import TransformListener
+from tf2_ros.buffer import Buffer
 
 from std_msgs.msg import String
 import cv2
@@ -25,11 +29,11 @@ class MinimalPublisher(Node):
         super().__init__('minimal_publisher')
         self.publisherImg_ = self.create_publisher(Image, 'image_raw', 10)
         self.publisherCamData_ = self.create_publisher(CameraInfo, 'camera_info', 10)
-        self.subscriber_TF_static = self.create_subscription(TransformStamped,"tf_static",self.transformCallback,2)
-        self.publisherTF = self.create_publisher(TransformStamped, 'tf', 10)
-        #self.publisherTF_static = self.create_publisher(TransformStamped, 'tf_static', 10) potentially unnecessary
-        # due to some starting config somewhere generating the static transform for us
         self.cap = cv2.VideoCapture("/ros_ws/TestData/spinning_and_moving_target.avi")
+
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        self.publisherTF = TransformBroadcaster(self)
 
         fps = self.cap.get(cv2.CAP_PROP_FPS)
         fps = fps if fps > 0 else 30.0
@@ -46,11 +50,14 @@ class MinimalPublisher(Node):
         pkg_share = get_package_share_directory('rv_debug')
         self.yaml_path = os.path.join(pkg_share, 'config', 'fake_cam.yaml')
 
-    def transformCallback(self,msg):# Remove and replace if you intend on feeding actual transform data to the system
-        TF = msg
-        self.publisherTF.publish(msg)
-
     def timer_callback(self):
+        try:
+            t = self.tf_buffer.lookup_transform('base_link', 'camera_optical_frame', rclpy.time.Time())
+            t.header.stamp = msg.header.stamp
+            self.tf_broadcaster.sendTransform(t)
+        except Exception as e:
+            pass
+        
         with open(self.yaml_path, 'r') as f:
             config = yaml.safe_load(f)
 
