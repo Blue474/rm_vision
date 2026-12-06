@@ -31,12 +31,20 @@ def generate_launch_description():
     )
 
     rv_debug_node = Node(
-            package='rv_debug',
-            executable='fakecam.py',
-            emulate_tty=True,
-            output='both',
-            parameters=[node_params],
-        )
+        package='rv_debug',
+        executable='fakecam.py',
+        emulate_tty=True,
+        output='both',
+        parameters=[node_params],
+    )
+
+    rm_ballistics_node = Node(
+        package='rm_ballistics',
+        executable='ballistics_node',
+        emulate_tty=True,
+        output='both',
+        parameters=[node_params],
+    )
 
     return LaunchDescription([
         robot_state_publisher,
@@ -44,5 +52,6 @@ def generate_launch_description():
         buff_detector_node,
         armor_tracker_node,
         buff_tracker_node,
-        rv_debug_node
+        rv_debug_node,
+        rm_ballistics_node
     ])
