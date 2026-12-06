@@ -10,6 +10,8 @@ from tf2_ros.static_transform_broadcaster import StaticTransformBroadcaster
 from tf2_ros import TransformBroadcaster
 from tf2_ros.transform_listener import TransformListener
 from tf2_ros.buffer import Buffer
+from tf2_ros import TransformBroadcaster
+from geometry_msgs.msg import TransformStamped
 
 from std_msgs.msg import String
 import cv2
@@ -31,9 +33,7 @@ class MinimalPublisher(Node):
         self.publisherCamData_ = self.create_publisher(CameraInfo, 'camera_info', 10)
         self.cap = cv2.VideoCapture("/ros_ws/TestData/spinning_and_moving_target.avi")
 
-        self.tf_buffer = Buffer()
-        self.tf_listener = TransformListener(self.tf_buffer, self)
-        self.publisherTF = TransformBroadcaster(self)
+        self.odom_broadcaster = TransformBroadcaster(self)
 
         fps = self.cap.get(cv2.CAP_PROP_FPS)
         fps = fps if fps > 0 else 30.0
@@ -50,13 +50,26 @@ class MinimalPublisher(Node):
         pkg_share = get_package_share_directory('rv_debug')
         self.yaml_path = os.path.join(pkg_share, 'config', 'fake_cam.yaml')
 
+    def broadcast_odom_tf(self):
+        tf = TransformStamped()
+
+        tf.header.stamp = self.get_clock().now().to_msg()
+        tf.header.frame_id = "odom"
+        tf.child_frame_id = "gimbal_link"
+
+        # Test-only stationary pose. Identity here makes odom coincide with gimbal_link.
+        tf.transform.translation.x = 0.0
+        tf.transform.translation.y = 0.0
+        tf.transform.translation.z = 0.0
+        tf.transform.rotation.x = 0.0
+        tf.transform.rotation.y = 0.0
+        tf.transform.rotation.z = 0.0
+        tf.transform.rotation.w = 1.0
+
+        self.odom_broadcaster.sendTransform(tf)
+
     def timer_callback(self):
-        try:
-            t = self.tf_buffer.lookup_transform('base_link', 'camera_optical_frame', rclpy.time.Time())
-            t.header.stamp = msg.header.stamp
-            self.tf_broadcaster.sendTransform(t)
-        except Exception as e:
-            pass
+        self.broadcast_odom_tf()
         
         with open(self.yaml_path, 'r') as f:
             config = yaml.safe_load(f)
