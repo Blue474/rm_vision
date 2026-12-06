@@ -3,6 +3,7 @@ name: rm_vision CI
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read

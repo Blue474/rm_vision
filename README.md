@@ -72,6 +72,8 @@ HikVision 相机模块 https://github.com/FaterYU/ros2_hik_camera
 docker pull ghcr.io/fateryu/rm_vision:latest
 ```
 
+To rebuild and publish the image without a code change, open **Actions** in the GitHub repository, select **rm_vision CI**, click **Run workflow**, choose `main`, and confirm.
+
 构建开发容器
 
 ```
