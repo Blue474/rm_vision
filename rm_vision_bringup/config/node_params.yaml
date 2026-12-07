@@ -43,8 +43,8 @@
       r_yaw: 8e-3
 
     tracker:
-      max_match_distance: 0.5
-      max_match_yaw_diff: 0.8
+      max_match_distance: 1.0
+      max_match_yaw_diff: 1.6
 
       tracking_thres: 5
       lost_time_thres: 1.0
