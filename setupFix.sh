@@ -11,5 +11,5 @@ apt install ros-humble-robot-state-publisher -y
 #echo "source /ros_ws/install/setup.sh" >> ~/.bashrc
 #source ~/.bashrc
 
-source /opt/ros/humble/setup.sh
+#source /opt/ros/humble/setup.sh
 source /ros_ws/install/setup.sh
